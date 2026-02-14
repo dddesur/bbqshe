@@ -10,14 +10,28 @@ return new class extends Migration
     {
         Schema::create('reports', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->onDelete('cascade'); // Link ke pelapor
-            $table->string('title'); // Judul Laporan
-            $table->text('description'); // Detail Temuan
-            $table->string('evidence_photo'); // Nama file foto
-            $table->string('category'); // BBQ atau BBS
-            $table->string('location'); // Lokasi Area
-            $table->integer('likes_count')->default(0); // Fitur Like Sosmed
+            $table->foreignId('user_id')->constrained()->onDelete('cascade'); 
+            
+            // Kolom yang WAJIB ada sesuai Form & Model:
+            $table->string('department');     // Quality, Safety, Environment
+            $table->string('category');       // Jenis laporan (GMP, Food Safety, dll)
+            $table->date('incident_date');    // Tanggal Temuan
+            $table->string('incident_time');  // Jam Temuan
+            $table->string('title');          // Judul Laporan
+            $table->string('location');       // Lokasi Area
+            $table->text('description');      // Detail Temuan
+            
+            // Foto harus nullable agar tidak error kalau user tidak upload foto
+            $table->string('evidence_photo')->nullable(); 
+            
+            $table->string('status')->default('open');
+            $table->integer('likes_count')->default(0); 
             $table->timestamps();
         });
+    }
+
+    public function down(): void
+    {
+        Schema::dropIfExists('reports');
     }
 };

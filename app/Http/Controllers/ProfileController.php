@@ -57,4 +57,18 @@ class ProfileController extends Controller
 
         return Redirect::to('/');
     }
+    public function updateAvatar(Request $request): RedirectResponse
+    {
+    // Validasi pilihan avatar
+    $request->validate([
+        'avatar' => ['required', 'string'],
+    ]);
+
+    // Simpan ke database user yang sedang login
+    $user = $request->user();
+    $user->avatar = $request->avatar;
+    $user->save();
+
+    return back()->with('success', 'Avatar berhasil diperbarui! ✨');
+    }
 }

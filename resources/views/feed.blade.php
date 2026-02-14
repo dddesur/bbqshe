@@ -1,103 +1,180 @@
 <x-app-layout>
-    <div class="min-h-screen bg-[#F0F7FF] py-12 px-4">
-        <div class="max-w-4xl mx-auto">
+    <div class="min-h-screen bg-[#F0F7FF] py-8 px-4 md:px-8">
+        <div class="max-w-full mx-auto flex flex-col lg:flex-row gap-8">
             
-            <div class="flex justify-between items-end mb-10 px-4">
-                <div>
-                    <h2 class="text-3xl font-black text-slate-800 tracking-tighter uppercase">Feed <span class="text-hydro-blue italic">Temuan</span></h2>
-                    <p class="text-slate-400 text-[10px] font-bold uppercase tracking-[0.3em]">BQSHE Activity Stream</p>
-                </div>
-            </div>
+            <div class="lg:w-[70%] w-full">
+                
+                <div class="flex flex-col mb-8 px-4 gap-6">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
+                        <div>
+                            <h2 class="text-2xl font-black text-slate-800 tracking-tighter uppercase leading-none">Feed <span class="text-blue-600 italic">Temuan</span></h2>
+                            <p class="text-slate-400 text-[9px] font-bold uppercase tracking-[0.3em] mt-1">BBQSHE Activity Stream</p>
+                        </div>
 
-            <div class="flex flex-wrap gap-3 mb-10 px-4">
-                <a href="{{ route('feed') }}" 
-                   class="px-5 py-2 {{ !request('status') && !request('sort') ? 'bg-hydro-blue text-white' : 'bg-white text-slate-600' }} rounded-full text-[9px] font-black uppercase shadow-sm border border-slate-100 transition-all hover:scale-105">
-                   ✨ Terbaru
-                </a>
-                <a href="{{ route('feed', ['sort' => 'popular']) }}" 
-                   class="px-5 py-2 {{ request('sort') == 'popular' ? 'bg-hydro-blue text-white' : 'bg-white text-slate-600' }} rounded-full text-[9px] font-black uppercase shadow-sm border border-slate-100 transition-all hover:scale-105">
-                   🔥 Terpopuler
-                </a>
-                <a href="{{ route('feed', ['status' => 'open']) }}" 
-                   class="px-5 py-2 {{ request('status') == 'open' ? 'bg-orange-500 text-white' : 'bg-white text-orange-500' }} rounded-full text-[9px] font-black uppercase shadow-sm border border-orange-100 transition-all hover:scale-105">
-                   🔴 Masih Open
-                </a>
-                <a href="{{ route('feed', ['status' => 'closed']) }}" 
-                   class="px-5 py-2 {{ request('status') == 'closed' ? 'bg-green-600 text-white' : 'bg-white text-green-600' }} rounded-full text-[9px] font-black uppercase shadow-sm border border-green-100 transition-all hover:scale-105">
-                   🟢 Sudah Closed
-                </a>
-            </div>
-
-            <div class="space-y-8">
-                @foreach($reports as $report)
-                <div class="bg-white/80 backdrop-blur-xl rounded-[2.5rem] shadow-xl border-2 border-white p-8 relative overflow-hidden transition-all hover:shadow-2xl">
-                    
-                    <div class="absolute top-0 right-0 px-8 py-2 rounded-bl-[1.5rem] font-black text-[9px] uppercase tracking-widest text-white 
-                        {{ $report->department == 'Quality' ? 'bg-hydro-blue' : ($report->department == 'Safety' ? 'bg-hydro-orange' : 'bg-green-500') }}">
-                        {{ $report->department }}
+                        <div class="flex flex-wrap gap-2">
+                            <a href="{{ route('feed', ['sort' => 'popular']) }}" class="px-3 py-1.5 {{ request('sort') == 'popular' ? 'bg-purple-600 text-white shadow-md' : 'bg-white text-purple-600 border border-purple-100' }} rounded-full text-[8px] font-black uppercase transition-all">🔥 Populer</a>
+                            <a href="{{ route('feed') }}" class="px-3 py-1.5 {{ !request('status') && !request('sort') ? 'bg-blue-600 text-white shadow-md' : 'bg-white text-slate-600 border border-slate-100' }} rounded-full text-[8px] font-black uppercase transition-all">✨ Terbaru</a>
+                            <a href="{{ route('feed', ['status' => 'open']) }}" class="px-3 py-1.5 {{ request('status') == 'open' ? 'bg-orange-500 text-white shadow-md' : 'bg-white text-orange-500 border border-orange-100' }} rounded-full text-[8px] font-black uppercase transition-all">🔴 Open</a>
+                            <a href="{{ route('feed', ['status' => 'closed']) }}" class="px-3 py-1.5 {{ request('status') == 'closed' ? 'bg-green-600 text-white shadow-md' : 'bg-white text-green-600' }} rounded-full text-[8px] font-black uppercase transition-all">🟢 Closed</a>
+                        </div>
                     </div>
 
-                    <div class="flex flex-col md:flex-row gap-6">
-                        <div class="flex-1">
-                            <div class="flex items-center space-x-3 mb-4">
-                                <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-lg shadow-inner">👤</div>
-                                <div>
-                                    <h4 class="font-black text-slate-700 text-sm uppercase">
-                                        {{ optional($report->user)->anonymous_code ?? 'Savorian-Guest' }}
-                                    </h4>
-                                    <p class="text-[9px] text-slate-400 font-bold uppercase tracking-tighter">
-                                        {{ \Carbon\Carbon::parse($report->incident_date)->format('d M Y') }} • {{ $report->incident_time }}
+                    <form action="{{ route('feed') }}" method="GET" class="bg-white/70 backdrop-blur-xl p-4 rounded-[1.5rem] border-2 border-white shadow-sm flex flex-wrap items-center gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-blue-600 w-8 h-8 rounded-lg flex items-center justify-center text-white text-xs shadow-md"><i class="fas fa-calendar-alt"></i></div>
+                            <div class="flex items-center gap-2">
+                                <input type="date" name="start_date" value="{{ request('start_date') }}" class="bg-white border-none rounded-lg text-[9px] font-bold text-slate-600 focus:ring-1 focus:ring-blue-500 py-1 px-2 shadow-sm">
+                                <span class="text-slate-300 font-bold">-</span>
+                                <input type="date" name="end_date" value="{{ request('end_date') }}" class="bg-white border-none rounded-lg text-[9px] font-bold text-slate-600 focus:ring-1 focus:ring-blue-500 py-1 px-2 shadow-sm">
+                            </div>
+                        </div>
+                        <button type="submit" class="bg-slate-800 text-white px-5 py-2 rounded-lg text-[8px] font-black uppercase hover:bg-blue-600 transition-all shadow-md active:scale-95">Filter 🔍</button>
+                    </form>
+                </div>
+
+                <div class="space-y-4">
+                    @foreach($reports as $report)
+                    <div class="rounded-[1.6rem] shadow-sm border-2 border-white p-5 relative overflow-hidden transition-all hover:shadow-md group text-left
+                        {{ $report->status == 'open' ? 'bg-orange-50/90' : ($report->status == 'closed' ? 'bg-green-50/90' : 'bg-blue-50/90') }}">
+                        
+                        <div class="absolute top-0 left-0 px-5 py-1 rounded-br-[1rem] font-black text-[7px] uppercase tracking-widest text-white z-10
+                            {{ $report->department == 'Quality' ? 'bg-blue-600' : ($report->department == 'Safety' ? 'bg-orange-500' : 'bg-green-600') }}">
+                            {{ $report->department }}
+                        </div>
+
+                        <div class="flex flex-col md:flex-row gap-5">
+                            <div class="flex-1 order-2 md:order-1">
+                                <div class="flex items-center space-x-3 mb-3 mt-2">
+                                    <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center shadow-sm border border-white overflow-hidden p-1">
+                                        <img src="https://api.dicebear.com/7.x/bottts/svg?seed={{ $report->user->avatar ?? $report->user->anonymous_code }}" class="w-full h-full object-contain">
+                                    </div>
+                                    <div>
+                                        <h4 class="font-black text-slate-800 text-[11px] uppercase leading-none">{{ optional($report->user)->anonymous_code ?? 'SAVORIAN-GUEST' }}</h4>
+                                        <p class="text-[8px] font-bold text-slate-400 mt-1 uppercase tracking-tighter">
+                                            {{ $report->created_at->format('d M Y • H:i') }} WIB
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <h3 class="text-lg font-black text-slate-900 leading-tight mb-2 tracking-tight truncate uppercase">{{ $report->title }}</h3>
+                                
+                                <div class="bg-white/40 p-4 rounded-2xl mb-4 border border-white/50 shadow-inner">
+                                    <p class="text-slate-700 text-sm font-semibold leading-relaxed tracking-wide">
+                                        {{ $report->description }}
                                     </p>
+                                </div>
+                                
+                                <div class="flex flex-wrap gap-2 mb-4 text-[7px] font-black uppercase tracking-widest">
+                                    <span class="bg-white/60 text-slate-400 px-3 py-1 rounded-lg border border-white">📍 {{ $report->location }}</span>
+                                    <span class="bg-white/60 text-blue-600 px-3 py-1 rounded-lg border border-white">🏷️ {{ $report->category }}</span>
+                                </div>
+
+                                <div class="pt-3 border-t border-white/50 flex items-center gap-6">
+                                    <button type="button" onclick="likeReport(this, {{ $report->id }})" class="flex items-center space-x-1.5 text-slate-400 hover:text-red-500 transition-all group/like">
+                                        <svg class="w-5 h-5 transition-transform group-hover/like:scale-110 like-icon {{ ($report->likes_count ?? 0) > 0 ? 'fill-current text-red-500' : 'fill-none' }}" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                        </svg>
+                                        <span class="text-[9px] font-black uppercase like-count">{{ $report->likes_count ?? 0 }}</span>
+                                    </button>
+
+                                    <a href="{{ route('reports.show', $report->id) }}" class="flex items-center space-x-1.5 text-slate-400 hover:text-blue-600 transition-all">
+                                        <i class="fas fa-comment-dots text-base"></i>
+                                        <span class="text-[9px] font-black uppercase">{{ $report->comments_count ?? 0 }} Diskusi</span>
+                                    </a>
                                 </div>
                             </div>
 
-                            <div class="flex items-center gap-3 mb-2">
-                                <h3 class="text-xl font-black text-slate-800 leading-tight">{{ $report->title }}</h3>
-                                <span class="px-2 py-0.5 rounded-md text-[8px] font-black uppercase {{ $report->status == 'open' ? 'bg-orange-100 text-orange-600' : 'bg-green-100 text-green-600' }}">
-                                    {{ $report->status }}
-                                </span>
-                            </div>
-
-                            <p class="text-slate-500 text-sm leading-relaxed mb-4">{{ $report->description }}</p>
-                            
-                            <div class="flex flex-wrap gap-3">
-                                <span class="bg-slate-50 text-slate-400 px-4 py-1.5 rounded-xl text-[9px] font-black border border-slate-100 uppercase">📍 {{ $report->location }}</span>
-                                <span class="bg-slate-50 text-slate-400 px-4 py-1.5 rounded-xl text-[9px] font-black border border-slate-100 uppercase">🏷️ {{ $report->category }}</span>
-                            </div>
-
-                            <div class="mt-8 pt-5 border-t border-slate-50 flex items-center gap-8">
-                                <form action="{{ route('reports.like', $report->id) }}" method="POST">
-                                    @csrf
-                                    <button type="submit" class="flex items-center space-x-2 text-slate-400 hover:text-hydro-blue transition-all group">
-                                        <div class="p-2 rounded-xl group-hover:bg-blue-50">
-                                            <svg class="w-5 h-5 {{ $report->likes_count > 0 ? 'fill-current text-red-500' : '' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
-                                            </svg>
+                            <div class="flex flex-row gap-3 shrink-0 order-1 md:order-2 self-center">
+                                <div class="relative w-24 h-32 md:w-28 md:h-36 rounded-[1.2rem] overflow-hidden shadow-md border-2 border-white bg-slate-200 group/img transition-transform hover:scale-105">
+                                    <a href="{{ asset('storage/' . $report->evidence_photo) }}" target="_blank" class="block w-full h-full cursor-zoom-in">
+                                        <span class="absolute top-2 left-2 z-20 bg-red-600 text-white text-[6px] font-black px-1.5 py-0.5 rounded-md uppercase shadow-sm">Before</span>
+                                        <div class="absolute inset-0 bg-black/0 group-hover/img:bg-black/20 transition-all z-10 flex items-center justify-center">
+                                            <i class="fas fa-search-plus text-white opacity-0 group-hover/img:opacity-100 scale-50 group-hover/img:scale-100 transition-all"></i>
                                         </div>
-                                        <span class="text-[11px] font-black uppercase tracking-tighter">{{ $report->likes_count ?? 0 }} Likes</span>
-                                    </button>
-                                </form>
+                                        <img src="{{ asset('storage/' . $report->evidence_photo) }}" class="w-full h-full object-cover">
+                                    </a>
+                                </div>
 
-                                <button class="flex items-center space-x-2 text-slate-400 hover:text-slate-600 transition-all group">
-                                    <div class="p-2 rounded-xl group-hover:bg-slate-100">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
-                                        </svg>
-                                    </div>
-                                    <span class="text-[11px] font-black uppercase tracking-tighter">Diskusi</span>
-                                </button>
+                                <div class="relative w-24 h-32 md:w-28 md:h-36 rounded-[1.2rem] overflow-hidden shadow-md border-2 border-white bg-slate-100 group/img transition-transform hover:scale-105">
+                                    @if($report->status == 'waiting' || $report->status == 'closed')
+                                        <span class="absolute top-2 left-2 z-20 bg-green-600 text-white text-[6px] font-black px-1.5 py-0.5 rounded-md uppercase shadow-sm">After</span>
+                                        @if($report->closing_image)
+                                            <a href="{{ asset('storage/' . $report->closing_image) }}" target="_blank" class="block w-full h-full cursor-zoom-in">
+                                                <div class="absolute inset-0 bg-black/0 group-hover/img:bg-black/20 transition-all z-10 flex items-center justify-center">
+                                                    <i class="fas fa-search-plus text-white opacity-0 group-hover/img:opacity-100 scale-50 group-hover/img:scale-100 transition-all"></i>
+                                                </div>
+                                                <img src="{{ asset('storage/' . $report->closing_image) }}" class="w-full h-full object-cover">
+                                            </a>
+                                        @else
+                                            <div class="w-full h-full flex items-center justify-center bg-slate-100 text-slate-300">
+                                                <i class="fas fa-image text-2xl"></i>
+                                            </div>
+                                        @endif
+                                    @else
+                                        <div class="w-full h-full bg-white/40 flex flex-col items-center justify-center text-amber-600 border border-dashed border-amber-200 rounded-[1.2rem]">
+                                            <i class="fas fa-clock text-xl mb-1 animate-pulse"></i>
+                                            <span class="text-[7px] font-black uppercase text-center px-2 leading-tight">Proses<br>Perbaikan</span>
+                                        </div>
+                                    @endif
+                                </div>
                             </div>
                         </div>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
 
-                        @if($report->evidence_photo)
-                        <div class="md:w-48 w-full h-48 rounded-[2.5rem] overflow-hidden shadow-lg border-4 border-white shrink-0">
-                            <img src="{{ asset('storage/' . $report->evidence_photo) }}" class="w-full h-full object-cover transition-transform hover:scale-110" alt="Evidence">
+            <div class="lg:w-[30%] w-full">
+                <div class="bg-white/90 backdrop-blur-xl rounded-[2rem] shadow-xl border-2 border-white p-6 sticky top-10">
+                    <h3 class="text-lg font-black text-slate-800 uppercase tracking-tighter mb-6 border-b border-slate-50 pb-3">Top <span class="text-blue-600 italic">Savorian</span></h3>
+                    <div class="space-y-4">
+                        @foreach($topSavorians ?? [] as $rank => $savorian)
+                        <div class="flex items-center justify-between group p-2 rounded-xl transition-all">
+                            <div class="flex items-center space-x-3 text-left">
+                                <div class="w-8 h-8 rounded-lg overflow-hidden bg-blue-600 border-2 border-white shadow-sm flex-shrink-0">
+                                    <img src="https://api.dicebear.com/7.x/bottts/svg?seed={{ $savorian->avatar ?? $savorian->anonymous_code }}" class="w-full h-full object-contain p-1">
+                                </div>
+                                <div>
+                                    <h4 class="text-[10px] font-black text-slate-700 uppercase leading-none">{{ $savorian->anonymous_code }}</h4>
+                                    <p class="text-[8px] font-bold text-slate-400 mt-1 uppercase">{{ $savorian->reports_count ?? 0 }} Reports</p>
+                                </div>
+                            </div>
+                            <div class="text-[9px] font-black text-blue-600 bg-blue-50 px-2 py-1 rounded-full border border-blue-100">{{ $savorian->points }} Pts</div>
                         </div>
-                        @endif
+                        @endforeach
                     </div>
                 </div>
-                @endforeach
             </div>
         </div>
     </div>
+
+    <script>
+    function likeReport(button, reportId) {
+        const icon = button.querySelector('.like-icon');
+        const countSpan = button.querySelector('.like-count');
+        
+        fetch(`/reports/${reportId}/like`, {
+            method: 'PATCH',
+            headers: { 
+                'X-CSRF-TOKEN': '{{ csrf_token() }}', 
+                'Content-Type': 'application/json', 
+                'Accept': 'application/json' 
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                countSpan.innerText = data.new_count;
+                if (data.status === 'liked') { 
+                    icon.classList.add('fill-current', 'text-red-500'); 
+                    icon.classList.remove('fill-none'); 
+                } else { 
+                    icon.classList.remove('fill-current', 'text-red-500'); 
+                    icon.classList.add('fill-none'); 
+                }
+            }
+        })
+        .catch(err => console.error('Error:', err));
+    }
+    </script>
 </x-app-layout>

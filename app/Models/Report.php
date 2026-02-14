@@ -4,6 +4,9 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Comment;
+use App\Models\Like;
+use App\Models\User; // Tambahkan ini agar relasi User lancar
 
 class Report extends Model
 {
@@ -11,6 +14,7 @@ class Report extends Model
 
     protected $fillable = [
         'user_id',
+        'pic_id',       // Tambahkan ini (PENTING)
         'department',
         'incident_date',
         'incident_time',
@@ -19,21 +23,31 @@ class Report extends Model
         'location',
         'description',
         'evidence_photo',
-        'status',      // TAMBAHKAN INI agar status 'open' bisa tersimpan
-        'likes_count', // TAMBAHKAN INI agar jumlah like bisa diupdate
+        'status', 
+        'closing_image', // Tambahkan ini (PENTING)
+        'closing_note',  // Tambahkan ini (PENTING)
+        'likes_count',
     ];
 
     /**
-     * Relasi ke User (Pemilik Laporan)
+     * Relasi ke Pelapor (Karyawan)
      */
     public function user()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(User::class, 'user_id');
     }
 
     /**
-     * FITUR BARU: Relasi ke Komentar (Diskusi)
-     * Ini agar kita bisa memanggil $report->comments di file report-detail
+     * FITUR BARU: Relasi ke PIC (Departemen)
+     * Mengatasi error "Undefined relationship [pic]"
+     */
+    public function pic()
+    {
+        return $this->belongsTo(User::class, 'pic_id');
+    }
+
+    /**
+     * Relasi ke Komentar (Diskusi)
      */
     public function comments()
     {
@@ -41,8 +55,7 @@ class Report extends Model
     }
 
     /**
-     * FITUR BARU: Relasi ke Likes
-     * Ini digunakan untuk mengecek apakah user tertentu sudah like atau belum
+     * Relasi ke Likes
      */
     public function likes()
     {

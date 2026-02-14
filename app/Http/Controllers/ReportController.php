@@ -7,43 +7,63 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth; 
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ReportController extends Controller
 {
     /**
-     * Menampilkan Feed dengan Fitur Filter & Sorting
+     * Menampilkan Feed Laporan & Leaderboard Khusus Employee
      */
     public function index(Request $request): View
     {
-        // 1. Mulai Query dengan relasi user agar anonymous_code muncul
-        $query = Report::with('user');
+        // Pakai withCount agar jumlah komentar muncul di Feed
+        $query = Report::with('user')->withCount('comments');
 
-        // 2. Filter berdasarkan Status (Open/Closed) dari tombol navigasi
-        if ($request->has('status')) {
+        // Filter Tanggal
+        if ($request->filled('start_date') && $request->filled('end_date')) {
+            $start = $request->start_date . ' 00:00:00';
+            $end = $request->end_date . ' 23:59:59';
+            $query->whereBetween('created_at', [$start, $end]);
+        }
+
+        // Filter Status
+        if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        // 3. Logika Sorting (Terbaru, Terpopuler, Terlama)
+        // Sorting
         if ($request->sort == 'popular') {
-            $query->orderBy('likes_count', 'desc'); // Menggunakan kolom likes_count di HeidiSQL
-        } elseif ($request->sort == 'oldest') {
-            $query->oldest();
+            $query->orderBy('likes_count', 'desc');
         } else {
-            $query->latest(); // Default: Tampilkan temuan terbaru
+            $query->latest(); 
         }
 
         $reports = $query->get();
-        return view('feed', compact('reports'));
-    }
+        
+        /**
+         * FIX LEADERBOARD:
+         * Hanya menampilkan role 'employee'. Admin & Superadmin tidak ikut nimbrung.
+         */
+        $topSavorians = User::where('role', 'employee')
+            ->withCount('reports')
+            ->orderBy('points', 'desc')
+            ->take(5)
+            ->get();
 
-    public function create(): View
-    {
-        return view('create-report');
+        return view('feed', compact('reports', 'topSavorians'));
     }
 
     /**
-     * Menyimpan Laporan Baru & Menambah Poin
+     * Menampilkan Form Buat Laporan (Manual Mode - No AI)
+     */
+    public function create(): View
+    {
+        return view('reports.create');
+    }
+
+    /**
+     * Menyimpan Laporan Baru ke Database
      */
     public function store(Request $request)
     {
@@ -54,7 +74,7 @@ class ReportController extends Controller
             'title' => 'required|string|max:255',
             'category' => 'required',
             'location' => 'required',
-            'description' => 'required',
+            'description' => 'required|min:10', // Minimal 10 karakter biar gak asal ngetik
             'evidence_photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048', 
         ]);
 
@@ -63,15 +83,8 @@ class ReportController extends Controller
             $path = $request->file('evidence_photo')->store('reports', 'public');
         }
 
-        // Mengambil ID asli pelapor
-        $currentUserId = Auth::id();
-
-        if (!$currentUserId) {
-            return redirect()->route('login')->with('error', 'Sesi habis, silakan login ulang.');
-        }
-
         $report = new Report();
-        $report->user_id = $currentUserId; 
+        $report->user_id = Auth::id(); 
         $report->department = $request->department;
         $report->incident_date = $request->incident_date;
         $report->incident_time = $request->incident_time;
@@ -80,69 +93,73 @@ class ReportController extends Controller
         $report->location = $request->location;
         $report->description = $request->description;
         $report->evidence_photo = $path;
-        $report->status = 'open'; // Default status saat input baru
+        $report->status = 'open'; 
         
         try {
             if ($report->save()) {
-                $user = User::find($currentUserId);
-                if ($user) {
-                    $user->increment('points', 1); // Poin otomatis bertambah
-                }
+                // Poin hanya bertambah jika laporan berhasil simpan
+                User::where('id', Auth::id())->increment('points', 1);
             }
             return redirect()->route('feed')->with('success', 'Laporan Terkirim & +1 Poin!');
         } catch (\Exception $e) {
-            return back()->with('error', 'Gagal Simpan: ' . $e->getMessage());
+            return back()->with('error', 'Gagal Simpan Laporan.');
         }
     }
 
     /**
-     * FITUR BARU: Menambah jumlah Like pada laporan
+     * Fitur Like Laporan (Ajax)
      */
     public function like($id) {
-    $userId = Auth::id();
-    
-    // Cek apakah user ini sudah pernah like laporan ini?
-    $alreadyLiked = \DB::table('likes')->where('report_id', $id)->where('user_id', $userId)->exists();
+        $userId = Auth::id();
+        $report = Report::findOrFail($id);
+        
+        $alreadyLiked = DB::table('likes')
+            ->where('report_id', $id)
+            ->where('user_id', $userId)
+            ->exists();
 
-    if ($alreadyLiked) {
-        // Jika sudah ada, kita hapus (Unlike)
-        \DB::table('likes')->where('report_id', $id)->where('user_id', $userId)->delete();
-        Report::find($id)->decrement('likes_count');
-        return back()->with('info', 'Like dibatalkan');
+        if ($alreadyLiked) {
+            DB::table('likes')
+                ->where('report_id', $id)
+                ->where('user_id', $userId)
+                ->delete();
+            $report->decrement('likes_count');
+            $status = 'unliked';
+        } else {
+            DB::table('likes')->insert([
+                'user_id' => $userId,
+                'report_id' => $id,
+                'created_at' => now(),
+                'updated_at' => now()
+            ]);
+            $report->increment('likes_count');
+            $status = 'liked';
+        }
+
+        return response()->json([
+            'success' => true,
+            'status' => $status,
+            'new_count' => $report->likes_count
+        ]);
     }
 
-    // Jika belum, baru simpan ke tabel likes
-    \DB::table('likes')->insert([
-        'user_id' => $userId,
-        'report_id' => $id,
-        'created_at' => now(),
-        'updated_at' => now()
-    ]);
-    
-    Report::find($id)->increment('likes_count');
-    return back()->with('success', 'Berhasil menyukai!');
-}
-/**
-     * FITUR BARU: Menampilkan detail laporan & diskusi
+    /**
+     * Menampilkan Detail Laporan & Diskusi
      */
     public function show($id)
     {
-        // Mengambil data laporan beserta komentar dan user yang berkomentar
         $report = Report::with(['user', 'comments.user'])->findOrFail($id);
         return view('report-detail', compact('report'));
     }
 
     /**
-     * FITUR BARU: Menyimpan komentar/diskusi baru
+     * Menyimpan Komentar/Diskusi
      */
     public function storeComment(Request $request, $id)
     {
-        $request->validate([
-            'content' => 'required|string|max:1000',
-        ]);
+        $request->validate(['content' => 'required|string|max:1000']);
 
-        // Simpan ke tabel comments
-        \DB::table('comments')->insert([
+        DB::table('comments')->insert([
             'report_id' => $id,
             'user_id' => Auth::id(),
             'content' => $request->content,
@@ -150,6 +167,6 @@ class ReportController extends Controller
             'updated_at' => now()
         ]);
 
-        return back()->with('success', 'Komentar berhasil dikirim!');
+        return back()->with('success', 'Diskusi terkirim!');
     }
 }
