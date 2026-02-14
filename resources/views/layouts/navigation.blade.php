@@ -19,6 +19,20 @@
                         {{ __('Feed Laporan') }}
                     </x-nav-link>
 
+                    {{-- MENU KOTAK SARAN - KHUSUS EMPLOYEE --}}
+                    @if(Auth::user()->role === 'employee')
+                        <x-nav-link :href="route('suggestions.index')" :active="request()->routeIs('suggestions.index')" class="font-bold uppercase text-[11px] text-indigo-600 border-indigo-500">
+                             <i class="fas fa-lightbulb mr-1"></i> {{ __('Kotak Saran') }}
+                        </x-nav-link>
+                    @endif
+
+                    {{-- MENU REKAP SARAN - KHUSUS HRGS --}}
+                    @if(Auth::user()->role === 'department' && Auth::user()->name === 'PIC HRGS')
+                        <x-nav-link :href="route('suggestions.admin')" :active="request()->routeIs('suggestions.admin')" class="font-bold uppercase text-[11px] text-orange-600 border-orange-500">
+                            <i class="fas fa-inbox mr-1"></i> {{ __('Saran Masuk') }}
+                        </x-nav-link>
+                    @endif
+
                     @if(Auth::user()->nik === '000' || Auth::user()->role === 'department')
                         <x-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.index')" class="font-bold uppercase text-[11px] text-red-600 border-red-500 hover:text-red-700 transition">
                             <i class="fas fa-tasks mr-1"></i> {{ __('Manajemen Laporan') }}
@@ -75,6 +89,7 @@
         </div>
     </div>
 
+    {{-- RESPONSIVE MENU (MOBILE) --}}
     <div :class="{'block': open, 'hidden': ! open}" class="hidden sm:hidden bg-slate-50 border-t border-slate-100">
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
@@ -84,6 +99,18 @@
             <x-responsive-nav-link :href="route('feed')" :active="request()->routeIs('feed')">
                 {{ __('Feed Laporan') }}
             </x-responsive-nav-link>
+
+            @if(Auth::user()->role === 'employee')
+                <x-responsive-nav-link :href="route('suggestions.index')" :active="request()->routeIs('suggestions.index')" class="text-indigo-600 font-bold">
+                    {{ __('Kotak Saran') }}
+                </x-responsive-nav-link>
+            @endif
+
+            @if(Auth::user()->role === 'department' && Auth::user()->name === 'PIC HRGS')
+                <x-responsive-nav-link :href="route('suggestions.admin')" :active="request()->routeIs('suggestions.admin')" class="text-orange-600 font-bold">
+                    {{ __('Saran Masuk (HRGS)') }}
+                </x-responsive-nav-link>
+            @endif
 
             @if(Auth::user()->nik === '000' || Auth::user()->role === 'department')
                 <x-responsive-nav-link :href="route('admin.reports.index')" :active="request()->routeIs('admin.reports.index')" class="text-red-600 font-bold uppercase text-xs">

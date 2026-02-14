@@ -3,6 +3,7 @@
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\SuggestionController; 
 use App\Http\Controllers\Admin\UserImportController;
 use App\Http\Controllers\Admin\ReportManagementController;
 use Illuminate\Support\Facades\Route;
@@ -11,7 +12,7 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-// Update Route Dashboard menggunakan Controller
+// Route Dashboard
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
@@ -35,6 +36,16 @@ Route::middleware('auth')->group(function () {
     Route::patch('/reports/{id}/like', [ReportController::class, 'like'])->name('reports.like');
     Route::get('/reports/{id}', [ReportController::class, 'show'])->name('reports.show');
     Route::post('/reports/{id}/comments', [ReportController::class, 'storeComment'])->name('comments.store');
+
+    // --- FITUR KOTAK SARAN (Savoria Suggestions) ---
+    // Jalur untuk Karyawan (Kirim)
+    Route::get('/suggestions', [SuggestionController::class, 'index'])->name('suggestions.index');
+    Route::post('/suggestions', [SuggestionController::class, 'store'])->name('suggestions.store');
+
+    // Jalur untuk HRGS (Rekap, Export, & Status)
+    Route::get('/hrgs/suggestions-list', [SuggestionController::class, 'adminIndex'])->name('suggestions.admin');
+    Route::get('/hrgs/suggestions/export', [SuggestionController::class, 'exportExcel'])->name('suggestions.export');
+    Route::patch('/hrgs/suggestions/{id}/status/{status}', [SuggestionController::class, 'updateStatus'])->name('suggestions.updateStatus');
 
     // --- FITUR ADMIN: IMPORT KARYAWAN ---
     Route::get('/admin/import-users', [UserImportController::class, 'index'])->name('admin.users.import.index');
