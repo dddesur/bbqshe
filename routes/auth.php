@@ -12,11 +12,25 @@ use App\Http\Controllers\Auth\VerifyEmailController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
-    Route::get('register', [RegisteredUserController::class, 'create'])
-                ->name('register');
+    /**
+     * LOGIKA SAKLAR REGISTRASI
+     * Mengecek variabel ALLOW_REGISTRATION di .env
+     */
+    Route::get('register', function () {
+        if (config('app.allow_registration')) {
+            return app(RegisteredUserController::class)->create();
+        }
+        return view('auth.register-closed');
+    })->name('register');
 
-    Route::post('register', [RegisteredUserController::class, 'store']);
+    Route::post('register', function (Illuminate\Http\Request $request) {
+        if (config('app.allow_registration')) {
+            return app(RegisteredUserController::class)->store($request);
+        }
+        return redirect()->route('register');
+    });
 
+    // Login & Fitur Guest Lainnya Tetap Utuh
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
                 ->name('login');
 
