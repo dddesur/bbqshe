@@ -26,10 +26,14 @@
     <main class="pt-32 pb-20 px-4">
         <div class="max-w-4xl mx-auto text-center mb-24">
             <h1 class="text-4xl md:text-6xl font-extrabold leading-[1.1] tracking-tight mb-8">
-                Ruang Kolaborasi <span class="text-blue-700">Keamanan Pangan</span> & Keselamatan Kerja.
+                <span class="block mb-3 text-slate-800">Ruang Kolaborasi</span>
+
+                <span class="text-blue-700">
+                    Kualitas Keamanan Pangan <br class="hidden md:block"> & Keselamatan Kerja.
+                </span>
             </h1>
             <p class="text-lg text-slate-500 max-w-2xl mx-auto mb-10 leading-relaxed">
-                Platform digital untuk seluruh Savarian untuk saling berbagi temuan, meningkatkan standar <span class="font-bold text-slate-700">Quality (ISO 22000)</span>, dan menjaga lingkungan kerja.
+                Platform digital untuk seluruh Savarian untuk saling berbagi temuan, meningkatkan standar Quality, Safety</span>, dan menjaga lingkungan kerja.
             </p>
 
             <div class="flex flex-wrap justify-center gap-4">
