@@ -4,6 +4,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SuggestionController; 
+use App\Http\Controllers\CommentController; // Controller Baru
 use App\Http\Controllers\Admin\UserImportController;
 use App\Http\Controllers\Admin\ReportManagementController;
 use Illuminate\Support\Facades\Route;
@@ -35,10 +36,11 @@ Route::middleware('auth')->group(function () {
     // --- FITUR INTERAKSI (LIKE & DISKUSI) ---
     Route::patch('/reports/{id}/like', [ReportController::class, 'like'])->name('reports.like');
     Route::get('/reports/{id}', [ReportController::class, 'show'])->name('reports.show');
-    Route::post('/reports/{id}/comments', [ReportController::class, 'storeComment'])->name('comments.store');
+    
+    // ROUTE KOMENTAR (Sekarang pakai CommentController + Filter Toxic)
+    Route::post('/reports/{report}/comments', [CommentController::class, 'store'])->name('comments.store');
 
     // --- FITUR KOTAK SARAN (Savoria Suggestions) ---
-    // Jalur untuk Karyawan (Kirim)
     Route::get('/suggestions', [SuggestionController::class, 'index'])->name('suggestions.index');
     Route::post('/suggestions', [SuggestionController::class, 'store'])->name('suggestions.store');
 

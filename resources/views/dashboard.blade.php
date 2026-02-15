@@ -65,7 +65,7 @@
                             <span class="text-sm font-black text-orange-500 uppercase italic">Laporan</span>
                         </div>
                         <p class="text-slate-400 text-[9px] font-bold mt-2 uppercase tracking-tight leading-relaxed italic">
-                            {{ (Auth::user()->role === 'user' || Auth::user()->role === 'employee') ? 'SSatu kepedulian Anda hari ini adalah benteng bagi mutu produk dan pelindung bagi nyawa rekan kerja.' : 'Pantau dan verifikasi setiap temuan secara berkala.' }}
+                            {{ (Auth::user()->role === 'user' || Auth::user()->role === 'employee') ? 'Satu kepedulian Anda hari ini adalah benteng bagi mutu produk dan pelindung bagi nyawa rekan kerja.' : 'Pantau dan verifikasi setiap temuan secara berkala.' }}
                         </p>
                     </div>
                 </div>
