@@ -8,6 +8,8 @@
         </h2>
     </x-slot>
 
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
     <div class="py-12 bg-slate-50 min-h-screen">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             
@@ -68,6 +70,7 @@
                                 <th class="p-5">Info Laporan</th>
                                 <th class="p-5 text-center">Status Laporan</th>
                                 <th class="p-5">PIC / Departemen</th>
+                                <th class="p-5 text-center">Bukti Closing</th> 
                                 <th class="p-5 text-right">Aksi Manajemen</th>
                             </tr>
                         </thead>
@@ -84,10 +87,9 @@
                                             <div class="flex items-center text-[10px] text-slate-400 font-bold uppercase mb-1">
                                                 <i class="far fa-calendar-alt mr-1"></i> {{ $report->created_at->format('d M Y') }}
                                             </div>
-                                            
                                             <div class="text-[10px] font-black inline-flex items-center px-2 py-0.5 bg-blue-50 text-blue-600 rounded-md">
                                                 <i class="fas fa-user-circle mr-1.5 opacity-70"></i>
-                                                {{ $report->user->anonymous_code }}
+                                                {{ $report->user->anonymous_code ?? 'ANON' }}
                                             </div>
                                         </div>
                                     </div>
@@ -123,18 +125,35 @@
                                         </span>
                                     @endif
                                 </td>
+
+                                <td class="p-5 text-center">
+                                    @if($report->closing_image)
+                                        <button onclick="Swal.fire({imageUrl: '{{ asset('storage/' . $report->closing_image) }}', imageAlt: 'Bukti Closing', title: 'BUKTI PERBAIKAN', text: 'Keterangan: {{ $report->closing_note }}', confirmButtonText: 'TUTUP', confirmButtonColor: '#2563eb'})" 
+                                                class="group relative inline-flex flex-col items-center">
+                                            <div class="w-10 h-10 rounded-lg border-2 border-blue-100 overflow-hidden group-hover:border-blue-500 transition-all shadow-sm">
+                                                <img src="{{ asset('storage/' . $report->closing_image) }}" class="w-full h-full object-cover">
+                                            </div>
+                                            <span class="text-[8px] font-black text-blue-600 mt-1 uppercase tracking-tighter">Klik Preview</span>
+                                        </button>
+                                    @else
+                                        <span class="text-[9px] font-black text-slate-300 uppercase italic">Kosong</span>
+                                    @endif
+                                </td>
+
                                 <td class="p-5 text-right">
                                     <div class="flex justify-end items-center gap-2">
-                                        @if(Auth::user()->role === 'department' && $report->status === 'process')
-                                            <button onclick="openClosingModal('{{ $report->id }}')" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-black uppercase text-[9px] shadow-lg shadow-blue-100 transition-all transform hover:-translate-y-0.5 border-b-4 border-blue-800">
-                                                UPLOAD PERBAIKAN
+                                        @if(Auth::user()->role === 'department' && ($report->status === 'process' || $report->status === 'waiting'))
+                                            <button onclick="openClosingModal('{{ $report->id }}', '{{ $report->closing_note ?? '' }}')" 
+                                                    class="{{ $report->status === 'waiting' ? 'bg-orange-500 border-orange-700' : 'bg-blue-600 border-blue-800' }} hover:opacity-90 text-white px-4 py-2 rounded-xl font-black uppercase text-[9px] shadow-lg transition-all transform hover:-translate-y-0.5 border-b-4">
+                                                {{ $report->status === 'waiting' ? 'GANTI BUKTI' : 'UPLOAD PERBAIKAN' }}
                                             </button>
                                         @endif
 
                                         @if(Auth::user()->nik === '000' && $report->status === 'waiting')
-                                            <form action="{{ route('admin.reports.verify', $report->id) }}" method="POST" class="inline">
+                                            <form id="form-verify-{{ $report->id }}" action="{{ route('admin.reports.verify', $report->id) }}" method="POST" class="inline">
                                                 @csrf @method('PATCH')
-                                                <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-black uppercase text-[9px] shadow-lg shadow-emerald-100 transition-all transform hover:-translate-y-0.5 border-b-4 border-emerald-800">
+                                                <button type="button" onclick="confirmVerification('{{ $report->id }}')" 
+                                                        class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl font-black uppercase text-[9px] shadow-lg shadow-emerald-100 transition-all transform hover:-translate-y-0.5 border-b-4 border-emerald-800">
                                                     VERIFIKASI & CLOSE
                                                 </button>
                                             </form>
@@ -148,7 +167,7 @@
                             </tr>
                             @empty
                             <tr>
-                                <td colspan="4" class="p-16 text-center">
+                                <td colspan="5" class="p-16 text-center">
                                     <div class="flex flex-col items-center">
                                         <i class="fas fa-folder-open text-slate-200 text-5xl mb-4"></i>
                                         <p class="text-slate-400 font-bold italic tracking-wide">Belum ada laporan yang sesuai dengan filter.</p>
@@ -167,7 +186,7 @@
         <div class="bg-white rounded-[32px] shadow-2xl w-full max-w-md p-8 m-4 transform animate-in fade-in zoom-in duration-300">
             <div class="flex justify-between items-start mb-6">
                 <div>
-                    <h3 class="text-xl font-black text-slate-800 uppercase tracking-tight leading-none mb-2">Input Bukti Closing</h3>
+                    <h3 id="modalTitle" class="text-xl font-black text-slate-800 uppercase tracking-tight leading-none mb-2">Input Bukti Closing</h3>
                     <p class="text-xs text-slate-400 font-bold uppercase tracking-wider">Lengkapi data perbaikan anda</p>
                 </div>
                 <button onclick="closeClosingModal()" class="text-slate-300 hover:text-slate-500 transition-colors">
@@ -178,15 +197,16 @@
             <form id="closingForm" method="POST" enctype="multipart/form-data" class="space-y-5">
                 @csrf
                 <div class="space-y-2">
-                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Foto Hasil Perbaikan (Opsional)</label>
+                    <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Foto Hasil Perbaikan (Maks 2MB)</label>
                     <div class="relative">
-                        <input type="file" name="closing_image" class="w-full text-xs rounded-2xl border-2 border-dashed border-slate-200 p-4 focus:border-blue-500 focus:ring-0 cursor-pointer bg-slate-50 hover:bg-blue-50 transition-colors">
+                        <input type="file" name="closing_image" accept="image/*" required class="w-full text-xs rounded-2xl border-2 border-dashed border-slate-200 p-4 focus:border-blue-500 focus:ring-0 cursor-pointer bg-slate-50 hover:bg-blue-50 transition-colors">
                     </div>
+                    <p class="text-[9px] text-orange-500 font-bold uppercase">* Jika mengganti bukti, foto lama akan terhapus otomatis.</p>
                 </div>
                 
                 <div class="space-y-2">
                     <label class="block text-[10px] font-black text-slate-500 uppercase tracking-widest ml-1">Keterangan Tindakan <span class="text-red-500">*</span></label>
-                    <textarea name="closing_note" required rows="4" class="w-full text-xs rounded-2xl border-slate-200 focus:ring-blue-500 focus:border-blue-500 font-bold placeholder-slate-300" placeholder="Contoh: Telah dilakukan pembersihan area..."></textarea>
+                    <textarea id="modalNote" name="closing_note" required rows="4" class="w-full text-xs rounded-2xl border-slate-200 focus:ring-blue-500 focus:border-blue-500 font-bold placeholder-slate-300" placeholder="Contoh: Telah dilakukan pembersihan area..."></textarea>
                 </div>
 
                 <div class="grid grid-cols-2 gap-4 mt-8 pt-4">
@@ -194,7 +214,7 @@
                         BATAL
                     </button>
                     <button type="submit" class="px-6 py-3 bg-blue-600 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-blue-700 transition-all shadow-lg shadow-blue-200 border-b-4 border-blue-800">
-                        KIRIM BUKTI
+                        SIMPAN BUKTI
                     </button>
                 </div>
             </form>
@@ -202,9 +222,18 @@
     </div>
 
     <script>
-        function openClosingModal(id) {
+        function openClosingModal(id, note) {
             const form = document.getElementById('closingForm');
+            // Pastikan URL ini sesuai dengan route Laravel anda
             form.action = `/admin/management/${id}/upload-closing`;
+            document.getElementById('modalNote').value = note;
+            
+            if(note !== '') {
+                document.getElementById('modalTitle').innerText = "Ganti Bukti Closing";
+            } else {
+                document.getElementById('modalTitle').innerText = "Input Bukti Closing";
+            }
+
             document.getElementById('closingModal').classList.remove('hidden');
             document.getElementById('closingModal').classList.add('flex');
         }
@@ -212,6 +241,28 @@
         function closeClosingModal() {
             document.getElementById('closingModal').classList.add('hidden');
             document.getElementById('closingModal').classList.remove('flex');
+        }
+
+        function confirmVerification(reportId) {
+            Swal.fire({
+                title: 'Konfirmasi Verifikasi?',
+                text: "Pastikan Anda sudah mengecek foto bukti. Laporan yang diverifikasi akan berstatus CLOSED secara permanen!",
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#059669',
+                cancelButtonColor: '#94a3b8',
+                confirmButtonText: 'YA, VERIFIKASI SEKARANG!',
+                cancelButtonText: 'CEK LAGI',
+                customClass: {
+                    popup: 'rounded-[32px]',
+                    confirmButton: 'rounded-xl font-black text-[10px] uppercase tracking-widest px-6 py-3',
+                    cancelButton: 'rounded-xl font-black text-[10px] uppercase tracking-widest px-6 py-3'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('form-verify-' + reportId).submit();
+                }
+            });
         }
     </script>
 </x-app-layout>
