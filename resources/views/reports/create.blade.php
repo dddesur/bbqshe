@@ -20,6 +20,7 @@
                 <form action="{{ route('reports.store') }}" method="POST" enctype="multipart/form-data" class="relative z-10">
                     @csrf
 
+                    {{-- Langkah 1: Kategori --}}
                     <div class="mb-12">
                         <label class="block text-slate-500 font-black uppercase text-[10px] tracking-widest mb-6 text-center">
                             Langkah 1: Pilih Kategori Utama
@@ -59,6 +60,7 @@
                         </div>
                     </div>
 
+                    {{-- Langkah 2: Detail Waktu --}}
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
                         <div class="group">
                             <label class="block text-slate-400 font-black uppercase text-[9px] tracking-[0.2em] mb-2.5 ml-3">Tanggal Temuan</label>
@@ -70,6 +72,7 @@
                         </div>
                     </div>
 
+                    {{-- Langkah 3: Jenis & Lokasi --}}
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
                         <div class="group">
                             <label id="jenis_laporan_label" class="block text-slate-400 font-black uppercase text-[9px] tracking-[0.2em] mb-2.5 ml-3">Jenis Laporan</label>
@@ -88,17 +91,31 @@
                         </div>
                     </div>
 
+                    {{-- Langkah 4: Judul & Lampiran --}}
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-10">
                         <div class="group">
                             <label class="block text-slate-400 font-black uppercase text-[9px] tracking-[0.2em] mb-2.5 ml-3">Judul Temuan</label>
                             <input type="text" name="title" placeholder="Singkat & Padat" class="w-full px-7 py-5 bg-white/60 border-2 border-white rounded-3xl focus:bg-white focus:border-hydro-blue focus:ring-0 font-bold text-slate-700 shadow-sm transition-all duration-300" required>
                         </div>
+                        
+                        {{-- INPUT FOTO DENGAN PREVIEW --}}
                         <div class="group">
                             <label class="block text-slate-400 font-black uppercase text-[9px] tracking-[0.2em] mb-2.5 ml-3">Lampiran Foto</label>
-                            <input type="file" name="evidence_photo" class="w-full text-[10px] text-slate-500 bg-white/40 border-2 border-dashed border-white rounded-3xl p-3 shadow-sm hover:border-hydro-blue transition-all cursor-pointer">
+                            <div class="relative">
+                                <input type="file" name="evidence_photo" id="evidence_photo" accept="image/*" onchange="previewImage()" class="w-full text-[10px] text-slate-500 bg-white/40 border-2 border-dashed border-white rounded-3xl p-3 shadow-sm hover:border-hydro-blue transition-all cursor-pointer">
+                                
+                                {{-- Container Preview --}}
+                                <div id="image-preview-container" class="hidden mt-4 relative animate-fade-in">
+                                    <img id="img-preview" src="#" class="w-full h-40 object-cover rounded-2xl border-4 border-white shadow-lg">
+                                    <button type="button" onclick="removeImage()" class="absolute -top-2 -right-2 bg-red-500 text-white w-6 h-6 rounded-full flex items-center justify-center shadow-lg hover:bg-red-600 transition-all">
+                                        <i class="fas fa-times text-[10px]"></i>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
+                    {{-- Langkah 5: Deskripsi --}}
                     <div class="mb-12 group">
                         <label class="block text-slate-400 font-black uppercase text-[9px] tracking-[0.2em] mb-2.5 ml-3">Deskripsi Temuan</label>
                         <textarea name="description" rows="5" placeholder="Jelaskan apa yang terjadi secara detail..." class="w-full px-7 py-6 bg-white/60 border-2 border-white rounded-[2.5rem] focus:bg-white focus:border-hydro-blue focus:ring-0 font-bold text-slate-700 shadow-sm transition-all duration-300" required></textarea>
@@ -114,6 +131,7 @@
     </div>
 
     <script>
+        // Fungsi Update Kategori (Sudah Ada)
         function updateJenisLaporan(kategori) {
             const select = document.getElementById('category_select');
             const label = document.getElementById('jenis_laporan_label');
@@ -144,5 +162,40 @@
                 select.appendChild(el);
             });
         }
+
+        // FUNGSI PREVIEW FOTO BARU
+        function previewImage() {
+            const file = document.getElementById('evidence_photo').files[0];
+            const previewContainer = document.getElementById('image-preview-container');
+            const previewImage = document.getElementById('img-preview');
+            const reader = new FileReader();
+
+            if (file) {
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    previewContainer.classList.remove('hidden');
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // FUNGSI HAPUS FOTO
+        function removeImage() {
+            const input = document.getElementById('evidence_photo');
+            const previewContainer = document.getElementById('image-preview-container');
+            
+            input.value = ""; // Reset file
+            previewContainer.classList.add('hidden'); // Sembunyikan
+        }
     </script>
+
+    <style>
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
 </x-app-layout>

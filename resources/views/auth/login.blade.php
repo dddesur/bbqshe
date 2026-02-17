@@ -20,7 +20,7 @@
                     <div class="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-[#1d4ed8] text-2xl font-black italic shadow-lg">B</div>
                     <div>
                         <span class="text-2xl font-extrabold tracking-tighter block">BBQSHE<span class="text-amber-400">.</span></span>
-                        <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-200">Futami Connect</span>
+                        <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-blue-200">Platform</span>
                     </div>
                 </div>
 
@@ -52,15 +52,15 @@
                 </div>
             </div>
 
-            <p class="relative z-10 text-xs font-bold uppercase tracking-[0.4em] text-blue-300">© 2026 Integrated Management System</p>
+            <p class="relative z-10 text-xs font-bold uppercase tracking-[0.4em] text-blue-300">© 2026 Futami Digital Ecosystem</p>
         </div>
 
         <div class="w-full md:w-1/2 flex items-center justify-center p-8 lg:p-24 bg-white min-h-screen">
             <div class="w-full max-w-md">
                 
                 <div class="mb-10">
-                    <h1 class="text-4xl font-black text-slate-800 tracking-tight">Login <span class="text-[#1d4ed8]">Futami</span></h1>
-                    <p class="text-slate-400 font-bold text-sm mt-3 uppercase tracking-widest">Akses Portal BQSHE Digital</p>
+                    <h1 class="text-4xl font-black text-slate-800 tracking-tight">Login <span class="text-[#1d4ed8]">Akun</span></h1>
+                    <p class="text-slate-400 font-bold text-sm mt-3 uppercase tracking-widest">Akses Portal BBQSHE Digital</p>
                 </div>
 
                 @if (session('success'))

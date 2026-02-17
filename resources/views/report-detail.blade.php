@@ -9,6 +9,7 @@
                 <span>Kembali ke Feed</span>
             </a>
 
+            {{-- Card Detail Laporan --}}
             <div class="bg-white rounded-[2.5rem] shadow-xl border-2 border-white overflow-hidden mb-8">
                 @if($report->evidence_photo)
                 <div class="w-full h-80 overflow-hidden relative">
@@ -47,6 +48,7 @@
                 </div>
             </div>
 
+            {{-- SEKSI DISKUSI --}}
             <div class="bg-white/80 backdrop-blur-xl rounded-[2.5rem] border-2 border-white p-8 shadow-xl">
                 <h3 class="text-xl font-black text-slate-800 mb-8 flex items-center gap-3">
                     <span class="bg-blue-600 text-white p-2 rounded-xl shadow-lg">
@@ -57,24 +59,57 @@
 
                 <div class="space-y-6 mb-12">
                     @forelse($report->comments as $comment)
-                    <div class="flex gap-4 group">
-                        <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-sm shrink-0 shadow-sm transition-colors group-hover:bg-blue-50">👤</div>
-                        <div class="bg-white p-5 rounded-[2rem] rounded-tl-none shadow-sm flex-1 border border-slate-50 transition-all group-hover:border-blue-100">
-                            <div class="flex justify-between items-center mb-3">
-                                <span class="font-black text-blue-700 text-[10px] uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-lg">
-                                    {{ $comment->user->anonymous_code ?? 'SAVORIAN-GUEST' }}
-                                </span>
-                                <span class="text-[9px] text-slate-400 font-bold uppercase tracking-tighter italic">
-                                    {{ $comment->created_at->diffForHumans() }}
-                                </span>
+                        
+                        {{-- CEK APAKAH KOMENTAR HARUS DI-HIDE (>= 3 Laporan) --}}
+                        @if($comment->reports_count >= 3 && auth()->user()->role !== 'admin')
+                            <div class="flex items-center gap-3 p-4 bg-slate-50 border border-dashed border-slate-200 rounded-[2rem]">
+                                <i class="fas fa-eye-slash text-slate-300"></i>
+                                <p class="text-[10px] text-slate-400 font-bold uppercase italic tracking-widest">Komentar disembunyikan karena melanggar aturan komunitas.</p>
                             </div>
-                            <p class="text-slate-600 text-sm leading-relaxed">{{ $comment->content }}</p>
-                        </div>
-                    </div>
+                        @else
+                            {{-- TAMPILAN KOMENTAR NORMAL --}}
+                            <div class="flex gap-4 group">
+                                <div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-sm shrink-0 shadow-sm transition-colors group-hover:bg-blue-50">👤</div>
+                                <div class="bg-white p-5 rounded-[2rem] rounded-tl-none shadow-sm flex-1 border border-slate-50 transition-all group-hover:border-blue-100 relative">
+                                    <div class="flex justify-between items-center mb-3">
+                                        <span class="font-black text-blue-700 text-[10px] uppercase tracking-widest bg-blue-50 px-3 py-1 rounded-lg">
+                                            {{ $comment->user->anonymous_code ?? 'SAVORIAN-GUEST' }}
+                                        </span>
+                                        
+                                        <div class="flex items-center gap-3">
+                                            <span class="text-[9px] text-slate-400 font-bold uppercase tracking-tighter italic">
+                                                {{ $comment->created_at->diffForHumans() }}
+                                            </span>
+
+                                            {{-- TOMBOL LAPORKAN (Muncul saat hover) --}}
+                                            @if($comment->reports_count < 3)
+                                            <form action="{{ route('comments.report', $comment) }}" method="POST" onsubmit="return confirm('Laporkan komentar ini?')">
+                                                @csrf
+                                                <button type="submit" class="text-[8px] text-slate-300 hover:text-red-500 font-black uppercase tracking-widest transition-opacity opacity-0 group-hover:opacity-100">
+                                                    <i class="fas fa-flag"></i> Report
+                                                </button>
+                                            </form>
+                                            @endif
+                                        </div>
+                                    </div>
+                                    <p class="text-slate-600 text-sm leading-relaxed">{{ $comment->content }}</p>
+
+                                    {{-- INFO KHUSUS ADMIN --}}
+                                    @if(auth()->user()->role === 'admin' && $comment->reports_count >= 3)
+                                        <div class="mt-3 pt-3 border-t border-red-50 border-dashed">
+                                            <span class="text-[8px] font-black text-red-500 uppercase tracking-widest">
+                                                <i class="fas fa-exclamation-triangle mr-1"></i> Hidden for Users (Reports: {{ $comment->reports_count }})
+                                            </span>
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        @endif
+
                     @empty
-                    <div class="text-center py-10 bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
-                        <p class="text-slate-400 text-[10px] font-black uppercase tracking-[0.3em]">Belum ada diskusi untuk temuan ini.</p>
-                    </div>
+                        <div class="text-center py-10 bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200">
+                            <p class="text-slate-400 text-[10px] font-black uppercase tracking-[0.3em]">Belum ada diskusi untuk temuan ini.</p>
+                        </div>
                     @endforelse
                 </div>
 
