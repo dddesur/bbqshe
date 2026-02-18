@@ -33,7 +33,7 @@
                 </span>
             </h1>
             <p class="text-lg text-slate-500 max-w-2xl mx-auto mb-10 leading-relaxed">
-                Platform digital untuk seluruh Savarian untuk saling berbagi temuan, meningkatkan standar Quality, Safety</span>, dan menjaga lingkungan kerja.
+                Platform digital untuk seluruh Savorian untuk saling berbagi temuan, meningkatkan standar Quality, Safety</span>, dan menjaga lingkungan kerja.
             </p>
 
             <div class="flex flex-wrap justify-center gap-4">
